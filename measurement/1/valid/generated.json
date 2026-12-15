@@ -1,0 +1,47 @@
+{
+  "format": "gleisbild.measurement",
+  "version": 1,
+  "kind": "positions",
+  "columns": {
+    "stationing": [
+      1000,
+      1001,
+      1002
+    ],
+    "easting": [
+      2600000,
+      2600000.998,
+      2600001.997
+    ],
+    "northing": [
+      1200000,
+      1200000.06,
+      1200000.121
+    ],
+    "height": [
+      450,
+      450.002,
+      450.004
+    ]
+  },
+  "rows": [
+    0,
+    1,
+    2
+  ],
+  "markers": [],
+  "about": {
+    "sourceUnit": "meter",
+    "coordinateReferenceSystem": "EPSG:2056",
+    "generated": {
+      "generator": "shape",
+      "version": 1,
+      "seed": 7
+    },
+    "importer": {
+      "name": "json",
+      "version": 1
+    }
+  },
+  "report": []
+}

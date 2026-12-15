@@ -1,0 +1,21 @@
+{
+  "format": "gleisbild.measurement",
+  "version": 1,
+  "kind": "positions",
+  "columns": {
+    "stationing": [],
+    "easting": [],
+    "northing": [],
+    "height": []
+  },
+  "rows": [],
+  "markers": [],
+  "about": {
+    "sourceUnit": "meter",
+    "importer": {
+      "name": "txt",
+      "version": 1
+    }
+  },
+  "report": []
+}
