@@ -13,17 +13,24 @@ gleisbild.schema is a family of open, vendor-neutral formats for railway track d
 - **Faithful to the measurement.** What was measured is kept as measured; what is derived is never stored.
 - **Stable.** A published version never changes. A change is a new version.
 
+## Versions
+
+Formats are numbered like software, MAJOR.MINOR.PATCH; a document says MAJOR.MINOR, as text (`"version": "0.1"`). A patch only clears up wording or adds cases, and changes no document.
+
+- **Under 1.0, every version is a draft.** A reader reads its own version only; 0.2 may change anything.
+- **From 1.0 on,** a new minor version only adds: a reader of 1.2 reads 1.0, 1.1 and 1.2. A change that would make a valid document invalid, or mean something else, is a new major version.
+
 ## Formats
 
 | Format | Version | Status | Folder |
 |---|---|---|---|
-| `gleisbild.measurement` | 1 | Draft for comment | [`measurement/1/`](measurement/1/) |
+| `gleisbild.measurement` | 0.1 | Draft for comment | [`measurement/0.1/`](measurement/0.1/) |
 
-The specification: https://gleisbild.com/schema/measurement/1/
+The specification: https://gleisbild.com/schema/measurement/0.1/
 
 ## Files
 
-One folder per format and version, `<what>/<version>/`:
+One folder per format and version, `<what>/<MAJOR.MINOR>/`:
 
 - `<what>.schema.json`: the JSON Schema (2020-12), media type `application/schema+json`.
 - `suite.json`: the rules, and the conformance cases with their verdicts.
@@ -32,7 +39,7 @@ One folder per format and version, `<what>/<version>/`:
 A document ends in `.<what>.json` (`track2-run3.measurement.json`), media type `application/vnd.gleisbild.<what>+json`. It may name its schema in `$schema`:
 
 ```json
-{ "$schema": "https://gleisbild.com/schema/measurement/1/measurement.schema.json", "format": "gleisbild.measurement", "version": 1, "...": "..." }
+{ "$schema": "https://gleisbild.com/schema/measurement/0.1/measurement.schema.json", "format": "gleisbild.measurement", "version": "0.1", "...": "..." }
 ```
 
 ## Validating
@@ -48,7 +55,7 @@ node check.mjs my-track.measurement.json   # checks your own file
 With the schema alone, for example with ajv-cli:
 
 ```sh
-npx ajv-cli validate --spec=draft2020 -s measurement/1/measurement.schema.json -d my-track.measurement.json
+npx ajv-cli validate --spec=draft2020 -s measurement/0.1/measurement.schema.json -d my-track.measurement.json
 ```
 
 ## Licence

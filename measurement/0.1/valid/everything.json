@@ -1,0 +1,95 @@
+{
+  "$schema": "https://gleisbild.com/schema/measurement/0.1/measurement.schema.json",
+  "format": "gleisbild.measurement",
+  "version": "0.1",
+  "kind": "positions",
+  "columns": {
+    "stationing": [
+      0,
+      0.98,
+      2.01,
+      3
+    ],
+    "easting": [
+      512300.1,
+      512301.05,
+      512302.02,
+      512302.98
+    ],
+    "northing": [
+      5403200.4,
+      5403200.71,
+      5403201.03,
+      5403201.33
+    ],
+    "height": [
+      312.4,
+      312.41,
+      312.43,
+      312.44
+    ],
+    "cant": [
+      0,
+      -0.0012,
+      -0.0031,
+      -0.0047
+    ],
+    "azimuth": [
+      1.2649,
+      1.2651,
+      1.2655,
+      1.2662
+    ],
+    "radius": [
+      0,
+      -2400,
+      -1800,
+      -1500
+    ]
+  },
+  "rows": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "markers": [
+    {
+      "stationing": 0,
+      "label": "Start"
+    },
+    {
+      "stationing": 2.5,
+      "label": "Km 12.4",
+      "row": 9
+    }
+  ],
+  "about": {
+    "sourceUnit": "meter",
+    "coordinateReferenceSystem": "EPSG:25832",
+    "cant": {
+      "given": "angle",
+      "sign": "stated"
+    },
+    "description": "Track 2, north end, run 3",
+    "importer": {
+      "name": "json",
+      "version": 1
+    }
+  },
+  "report": [
+    {
+      "row": 12,
+      "message": "Line 12: neither a measurement nor a marker; left out."
+    },
+    {
+      "message": "Cant is taken as the file gives it: the file doesn’t say which side it counts as positive."
+    }
+  ],
+  "extensions": {
+    "com.example.survey": {
+      "instrument": "trolley 7",
+      "operator": "crew B"
+    }
+  }
+}
