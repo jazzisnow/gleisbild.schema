@@ -1,0 +1,890 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://gleisbild.com/schema/measurement/0.2/measurement.schema.json",
+  "title": "Measurement, version 0.2",
+  "description": "One measured run along a track, as it was measured: what an importer read from the original file, nothing added. It describes itself: the unit of every column is declared in units, the conventions its values follow are written in conventions, and where the curves settled a sign, the rule and what it found are in about. Three rules go beyond what JSON Schema can say (same-length, increasing-stationing, markers-inside): see the specification. A document is valid only when it meets this schema and those rules. A document is a file ending in .measurement.json, media type application/vnd.gleisbild.measurement+json.",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "kind",
+    "units",
+    "conventions",
+    "columns",
+    "rows",
+    "markers",
+    "about",
+    "report"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": {
+      "description": "Optional: the address of this schema, for editors and validators.",
+      "type": "string"
+    },
+    "format": {
+      "description": "Names the format.",
+      "const": "gleisbild.measurement"
+    },
+    "version": {
+      "description": "The format version this document is written in: MAJOR.MINOR, numbered like software. Under 1.0 a version is a draft, and each minor may change what is valid, so a reader reads only its own; from 1.0 on, a reader reads its major up to its own minor. A patch changes no document, so documents don't carry it.",
+      "type": "string",
+      "const": "0.2"
+    },
+    "kind": {
+      "description": "What was measured. Version 0.2 knows one kind: a position and a stationing per point.",
+      "const": "positions"
+    },
+    "units": {
+      "description": "The unit of every column the measurement has, and of no other, for the whole document (markers are in the unit of the stationing). Always SI in this version: the declaration says what the values are, so a reader never converts. The unit the original file used is about.sourceUnit.",
+      "type": "object",
+      "required": [
+        "stationing",
+        "easting",
+        "northing",
+        "height"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "stationing": {
+          "description": "The unit of columns.stationing.",
+          "const": "m"
+        },
+        "easting": {
+          "description": "The unit of columns.easting.",
+          "const": "m"
+        },
+        "northing": {
+          "description": "The unit of columns.northing.",
+          "const": "m"
+        },
+        "height": {
+          "description": "The unit of columns.height.",
+          "const": "m"
+        },
+        "cant": {
+          "description": "The unit of columns.cant.",
+          "const": "rad"
+        },
+        "azimuth": {
+          "description": "The unit of columns.azimuth.",
+          "const": "rad"
+        },
+        "curvature": {
+          "description": "The unit of columns.curvature.",
+          "const": "1/m"
+        }
+      }
+    },
+    "conventions": {
+      "description": "The conventions the values follow, written out so the document can be read without the specification: the two that always apply, and one for each of cant, azimuth and curvature the measurement has, and no other. Each has one value in this version.",
+      "type": "object",
+      "required": [
+        "sides",
+        "stationing"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "sides": {
+          "description": "Left and right are seen looking in the direction of increasing stationing, whatever the direction of travel or measuring.",
+          "const": "looking-along-increasing-stationing"
+        },
+        "stationing": {
+          "description": "The stationing increases from point to point.",
+          "const": "increasing"
+        },
+        "cant": {
+          "description": "A cant is positive when the left rail is higher.",
+          "const": "positive-when-left-rail-higher"
+        },
+        "azimuth": {
+          "description": "An azimuth is measured from north, clockwise.",
+          "const": "from-north-clockwise"
+        },
+        "curvature": {
+          "description": "A curvature is positive curving to the right; 0 is a straight.",
+          "const": "positive-curving-right"
+        }
+      }
+    },
+    "columns": {
+      "description": "The measured values, one list per quantity, one value per point, all of the same length (rule same-length). A quantity that was not measured is absent, never a list of zeros.",
+      "type": "object",
+      "required": [
+        "stationing",
+        "easting",
+        "northing",
+        "height"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "stationing": {
+          "description": "Along the track, in the unit units.stationing declares (m). Strictly increasing from point to point (rule increasing-stationing).",
+          "$ref": "#/$defs/values"
+        },
+        "easting": {
+          "description": "In the measurement's coordinate reference system, in the unit units.easting declares (m).",
+          "$ref": "#/$defs/values"
+        },
+        "northing": {
+          "description": "In the measurement's coordinate reference system, in the unit units.northing declares (m).",
+          "$ref": "#/$defs/values"
+        },
+        "height": {
+          "description": "The height of the measurement's height origin, in its height system where about.heightSystem names one, in the unit units.height declares (m).",
+          "$ref": "#/$defs/values"
+        },
+        "cant": {
+          "description": "Only if measured: the angle by which the track is tilted, in the unit units.cant declares (rad), positive when the left rail is higher, looking in the direction of increasing stationing (conventions.cant). How the file gave it, and how its sign was settled: about.cant.",
+          "$ref": "#/$defs/values",
+          "type": "array",
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": -1.5707963267948966,
+            "exclusiveMaximum": 1.5707963267948966
+          }
+        },
+        "azimuth": {
+          "description": "Only if measured: the direction of the track, in the unit units.azimuth declares (rad), from north, clockwise (conventions.azimuth).",
+          "$ref": "#/$defs/values"
+        },
+        "curvature": {
+          "description": "Only if measured: the curvature, in the unit units.curvature declares (1/m), positive curving to the right, looking in the direction of increasing stationing, 0 on a straight (conventions.curvature). A file that gave a radius r gives 1/r here, and 0 for a radius of 0. How the file gave it, and how its sign was settled: about.curvature.",
+          "$ref": "#/$defs/values"
+        }
+      }
+    },
+    "rows": {
+      "description": "For each point, where it came from in the original: the line of a text file (counted from 1), the index in a JSON file (counted from 0). As many as there are points (rule same-length).",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/row"
+      }
+    },
+    "markers": {
+      "description": "Labelled places along the track, each within the measured stationing (rule markers-inside). May be empty.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "stationing",
+          "label"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "stationing": {
+            "description": "Metres along the track.",
+            "type": "number"
+          },
+          "label": {
+            "description": "The marker's name, as the file gives it.",
+            "type": "string"
+          },
+          "row": {
+            "description": "Where the marker came from in the original.",
+            "$ref": "#/$defs/row"
+          }
+        }
+      }
+    },
+    "about": {
+      "description": "What describes the whole measurement.",
+      "type": "object",
+      "required": [
+        "sourceUnit",
+        "importer"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "sourceUnit": {
+          "description": "The length unit the original file used. The columns are in the units units declares either way; foot is the international foot, 0.3048 m.",
+          "enum": [
+            "meter",
+            "foot"
+          ]
+        },
+        "coordinateReferenceSystem": {
+          "description": "The coordinate reference system the file named, such as EPSG:2056. Absent when the file names none.",
+          "type": "string",
+          "minLength": 1
+        },
+        "heightSystem": {
+          "description": "The height system the file named, such as LN02 or LHN95. Absent when the file names none.",
+          "type": "string",
+          "minLength": 1
+        },
+        "geoid": {
+          "description": "The geoid the file named, such as CHGeo2004. Absent when the file names none.",
+          "type": "string",
+          "minLength": 1
+        },
+        "cant": {
+          "description": "How the file gave its cant, and how its sign was settled. Present exactly when columns.cant is.",
+          "type": "object",
+          "required": [
+            "given",
+            "sign"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "given": {
+              "description": "angle: the file gave the angle; superelevation: the file gave the length by which one rail is higher, over base.",
+              "enum": [
+                "angle",
+                "superelevation"
+              ]
+            },
+            "base": {
+              "description": "Metres: the base over which a superelevation was given.",
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "sign": {
+              "description": "How it was settled that the cant column follows this format's rule, positive when the left rail is higher, looking in the direction of increasing stationing. stated: the file said which side it counts as positive, and the importer turned it into this rule. from-curves: the file didn't say; in its curves (from the coordinates) normal cant raises the outer rail, which showed the file's side, and the importer turned the cant round where the file counted the other way, saying so in the report; the rule and what it found are in decided. unknown: neither; the cant is as the file gave it and may be the wrong way round.",
+              "enum": [
+                "stated",
+                "from-curves",
+                "unknown"
+              ]
+            },
+            "decided": {
+              "description": "Where the curves settled the sign (or tried to): the rule they were read by, and what they found. Required when sign is from-curves; absent when it is stated.",
+              "$ref": "#/$defs/decided"
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "type": "object",
+                "properties": {
+                  "given": {
+                    "const": "superelevation"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "base": true
+                },
+                "required": [
+                  "base"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "sign": {
+                    "const": "from-curves"
+                  }
+                },
+                "required": [
+                  "sign"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "decided": true
+                },
+                "required": [
+                  "decided"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "sign": {
+                    "const": "stated"
+                  }
+                },
+                "required": [
+                  "sign"
+                ]
+              },
+              "then": {
+                "not": {
+                  "properties": {
+                    "decided": true
+                  },
+                  "required": [
+                    "decided"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "curvature": {
+          "description": "How the file gave its curvature, and how its sign was settled. Present exactly when columns.curvature is.",
+          "type": "object",
+          "required": [
+            "given",
+            "sign"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "given": {
+              "description": "radius: the file gave a radius, read as 1/radius (0, a straight, as 0); curvature: the file gave the curvature.",
+              "enum": [
+                "radius",
+                "curvature"
+              ]
+            },
+            "sign": {
+              "description": "How it was settled that the curvature column follows this format's rule, positive curving to the right, looking in the direction of increasing stationing. stated: the file said which side it counts as positive. from-curves: the file didn't say; the curvature of the coordinates showed its side, and the importer turned it round where the file counted the other way, saying so in the report; the rule and what it found are in decided. unknown: neither; the curvature is as the file gave it and may be the wrong way round.",
+              "enum": [
+                "stated",
+                "from-curves",
+                "unknown"
+              ]
+            },
+            "decided": {
+              "description": "Where the curves settled the sign (or tried to): the rule they were read by, and what they found. Required when sign is from-curves; absent when it is stated.",
+              "$ref": "#/$defs/decided"
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "sign": {
+                    "const": "from-curves"
+                  }
+                },
+                "required": [
+                  "sign"
+                ]
+              },
+              "then": {
+                "properties": {
+                  "decided": true
+                },
+                "required": [
+                  "decided"
+                ]
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "sign": {
+                    "const": "stated"
+                  }
+                },
+                "required": [
+                  "sign"
+                ]
+              },
+              "then": {
+                "not": {
+                  "properties": {
+                    "decided": true
+                  },
+                  "required": [
+                    "decided"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "description": {
+          "description": "What the file says about itself.",
+          "type": "string"
+        },
+        "generated": {
+          "description": "For a generated measurement: what made it (the generator, its seed).",
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object"
+            }
+          ]
+        },
+        "importer": {
+          "description": "The importer that read the original into this format.",
+          "type": "object",
+          "required": [
+            "name",
+            "version"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "description": "Such as txt, json, or upgrade for a measurement moved to the format from before it.",
+              "type": "string",
+              "minLength": 1
+            },
+            "version": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      }
+    },
+    "report": {
+      "description": "The import report: what the importer left out or could not tell, and why. May be empty.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "row": {
+            "description": "The place in the original it concerns.",
+            "$ref": "#/$defs/row"
+          }
+        }
+      }
+    },
+    "extensions": {
+      "description": "The one place for what this version does not hold. Each key is a reverse domain name of whoever defines its content (com.example.survey); each value is an object. Readers keep extensions they don't know and may ignore them; nothing in an extension may change the meaning of the rest of the document.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]*(\\.[a-z0-9][a-z0-9-]*)+$"
+      },
+      "additionalProperties": {
+        "type": "object"
+      }
+    }
+  },
+  "$defs": {
+    "values": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "number"
+      }
+    },
+    "row": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "decided": {
+      "type": "object",
+      "required": [
+        "rule",
+        "agreeing",
+        "disagreeing",
+        "turnedRound"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "rule": {
+          "description": "The rule the curves were read by. Only points in a curve tighter than radiusBelow count (curvature from the coordinates), for cant only those with at least cantAtLeast; it takes at least pointsAtLeast of them, and agreeingAtLeast of them agreeing, to decide. Gleisbild uses a radius below 5000 m, a cant of at least 0.001 rad, 10 points and 0.8.",
+          "type": "object",
+          "required": [
+            "radiusBelow",
+            "pointsAtLeast",
+            "agreeingAtLeast"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "radiusBelow": {
+              "description": "A length, with its unit.",
+              "type": "object",
+              "required": [
+                "value",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "m"
+                }
+              }
+            },
+            "cantAtLeast": {
+              "description": "An angle, with its unit; for cant only.",
+              "type": "object",
+              "required": [
+                "value",
+                "unit"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "value": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "unit": {
+                  "const": "rad"
+                }
+              }
+            },
+            "pointsAtLeast": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "agreeingAtLeast": {
+              "description": "A share of the points that count.",
+              "type": "number",
+              "exclusiveMinimum": 0.5,
+              "maximum": 1
+            }
+          }
+        },
+        "agreeing": {
+          "description": "Points that count whose sign, as the file gave it, agrees with the curves.",
+          "$ref": "#/$defs/row"
+        },
+        "disagreeing": {
+          "description": "Points that count whose sign, as the file gave it, is the other way round.",
+          "$ref": "#/$defs/row"
+        },
+        "turnedRound": {
+          "description": "Whether every value was turned round because the file counted the other way.",
+          "type": "boolean"
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "columns": {
+            "type": "object",
+            "properties": {
+              "cant": true
+            },
+            "required": [
+              "cant"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "about": {
+            "type": "object",
+            "properties": {
+              "cant": true
+            },
+            "required": [
+              "cant"
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "about": {
+            "type": "object",
+            "not": {
+              "type": "object",
+              "properties": {
+                "cant": true
+              },
+              "required": [
+                "cant"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "columns": {
+            "type": "object",
+            "properties": {
+              "curvature": true
+            },
+            "required": [
+              "curvature"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "about": {
+            "type": "object",
+            "properties": {
+              "curvature": true
+            },
+            "required": [
+              "curvature"
+            ]
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "about": {
+            "type": "object",
+            "not": {
+              "type": "object",
+              "properties": {
+                "curvature": true
+              },
+              "required": [
+                "curvature"
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "columns": {
+            "type": "object",
+            "properties": {
+              "cant": true
+            },
+            "required": [
+              "cant"
+            ]
+          }
+        }
+      },
+      "then": {
+        "allOf": [
+          {
+            "properties": {
+              "units": {
+                "type": "object",
+                "properties": {
+                  "cant": true
+                },
+                "required": [
+                  "cant"
+                ]
+              }
+            }
+          },
+          {
+            "properties": {
+              "conventions": {
+                "type": "object",
+                "properties": {
+                  "cant": true
+                },
+                "required": [
+                  "cant"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "else": {
+        "allOf": [
+          {
+            "properties": {
+              "units": {
+                "type": "object",
+                "not": {
+                  "type": "object",
+                  "properties": {
+                    "cant": true
+                  },
+                  "required": [
+                    "cant"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "conventions": {
+                "type": "object",
+                "not": {
+                  "type": "object",
+                  "properties": {
+                    "cant": true
+                  },
+                  "required": [
+                    "cant"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "columns": {
+            "type": "object",
+            "properties": {
+              "azimuth": true
+            },
+            "required": [
+              "azimuth"
+            ]
+          }
+        }
+      },
+      "then": {
+        "allOf": [
+          {
+            "properties": {
+              "units": {
+                "type": "object",
+                "properties": {
+                  "azimuth": true
+                },
+                "required": [
+                  "azimuth"
+                ]
+              }
+            }
+          },
+          {
+            "properties": {
+              "conventions": {
+                "type": "object",
+                "properties": {
+                  "azimuth": true
+                },
+                "required": [
+                  "azimuth"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "else": {
+        "allOf": [
+          {
+            "properties": {
+              "units": {
+                "type": "object",
+                "not": {
+                  "type": "object",
+                  "properties": {
+                    "azimuth": true
+                  },
+                  "required": [
+                    "azimuth"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "conventions": {
+                "type": "object",
+                "not": {
+                  "type": "object",
+                  "properties": {
+                    "azimuth": true
+                  },
+                  "required": [
+                    "azimuth"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "columns": {
+            "type": "object",
+            "properties": {
+              "curvature": true
+            },
+            "required": [
+              "curvature"
+            ]
+          }
+        }
+      },
+      "then": {
+        "allOf": [
+          {
+            "properties": {
+              "units": {
+                "type": "object",
+                "properties": {
+                  "curvature": true
+                },
+                "required": [
+                  "curvature"
+                ]
+              }
+            }
+          },
+          {
+            "properties": {
+              "conventions": {
+                "type": "object",
+                "properties": {
+                  "curvature": true
+                },
+                "required": [
+                  "curvature"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "else": {
+        "allOf": [
+          {
+            "properties": {
+              "units": {
+                "type": "object",
+                "not": {
+                  "type": "object",
+                  "properties": {
+                    "curvature": true
+                  },
+                  "required": [
+                    "curvature"
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "properties": {
+              "conventions": {
+                "type": "object",
+                "not": {
+                  "type": "object",
+                  "properties": {
+                    "curvature": true
+                  },
+                  "required": [
+                    "curvature"
+                  ]
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,90 @@
+{
+  "format": "gleisbild.measurement",
+  "version": "0.2",
+  "kind": "positions",
+  "units": {
+    "stationing": "m",
+    "easting": "m",
+    "northing": "m",
+    "height": "m",
+    "cant": "rad"
+  },
+  "conventions": {
+    "sides": "looking-along-increasing-stationing",
+    "stationing": "increasing",
+    "cant": "positive-when-left-rail-higher"
+  },
+  "columns": {
+    "stationing": [
+      1000,
+      1001,
+      1002
+    ],
+    "easting": [
+      2600000,
+      2600000.998,
+      2600001.997
+    ],
+    "northing": [
+      1200000,
+      1200000.06,
+      1200000.121
+    ],
+    "height": [
+      450,
+      450.002,
+      450.004
+    ],
+    "cant": [
+      0.10687,
+      0.10687,
+      0.10687
+    ]
+  },
+  "rows": [
+    2,
+    3,
+    4
+  ],
+  "markers": [
+    {
+      "stationing": 1001,
+      "label": "Signal 12",
+      "row": 7
+    }
+  ],
+  "about": {
+    "sourceUnit": "meter",
+    "cant": {
+      "given": "superelevation",
+      "base": 1.5,
+      "sign": "from-curves",
+      "decided": {
+        "rule": {
+          "radiusBelow": {
+            "value": 5000,
+            "unit": "m"
+          },
+          "cantAtLeast": {
+            "value": 0.001,
+            "unit": "rad"
+          },
+          "pointsAtLeast": 10,
+          "agreeingAtLeast": 0.8
+        },
+        "agreeing": 0,
+        "disagreeing": 12,
+        "turnedRound": true
+      }
+    },
+    "importer": {
+      "name": "txt",
+      "version": 1
+    }
+  },
+  "report": [
+    {
+      "message": "The file counts its cant positive the other way round: in its curves (240 points) the inner rail came out higher. Every cant was turned round, so it is positive when the left rail is higher."
+    }
+  ]
+}

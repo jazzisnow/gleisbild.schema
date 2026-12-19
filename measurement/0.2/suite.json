@@ -1,0 +1,422 @@
+{
+  "about": "The conformance suite for version 0.2. Every file under valid/ must pass, every file under invalid/ must fail, for the rule it names. schema: true where the JSON Schema alone refuses it; false where only the rules beyond it do (same-length, increasing-stationing, markers-inside), which a validator must check as well.",
+  "schema": "measurement.schema.json",
+  "rules": [
+    {
+      "name": "format",
+      "beyondSchema": false,
+      "text": "`format` is `\"gleisbild.measurement\"`."
+    },
+    {
+      "name": "version",
+      "beyondSchema": false,
+      "text": "`version` is `\"0.2\"`: MAJOR.MINOR, numbered like software. Under 1.0 each minor is a draft of its own, so a reader of 0.2 refuses any other version, saying which it is."
+    },
+    {
+      "name": "kind",
+      "beyondSchema": false,
+      "text": "`kind` is `\"positions\"`: a position and a stationing per point."
+    },
+    {
+      "name": "required",
+      "beyondSchema": false,
+      "text": "Every required field is there."
+    },
+    {
+      "name": "unknown-field",
+      "beyondSchema": false,
+      "text": "No field the version doesn't define, except under `extensions`."
+    },
+    {
+      "name": "units",
+      "beyondSchema": false,
+      "text": "`units` names the unit of every column present and of no other, each the SI unit this version holds: `m` for stationing, easting, northing and height, `rad` for cant and azimuth, `1/m` for curvature."
+    },
+    {
+      "name": "conventions",
+      "beyondSchema": false,
+      "text": "`conventions` writes `sides` and `stationing`, and the convention of each of cant, azimuth and curvature present and of no other, each with this version's one value."
+    },
+    {
+      "name": "type",
+      "beyondSchema": false,
+      "text": "Every value has its type: numbers in the columns, whole numbers from 0 for rows, texts and objects where the schema says so; `about.cant.sign` and `about.curvature.sign` are one of `stated`, `from-curves` and `unknown`; a length or angle in a rule is `{\"value\": …, \"unit\": …}`."
+    },
+    {
+      "name": "range",
+      "beyondSchema": false,
+      "text": "A cant lies strictly between −π/2 and π/2 radians (a larger value is most likely in degrees)."
+    },
+    {
+      "name": "cant-described",
+      "beyondSchema": false,
+      "text": "A `cant` column and `about.cant` come together; a cant given as superelevation names its `base`; a sign settled `from-curves` records its rule and what it found in `decided`, and a `stated` one has no `decided`."
+    },
+    {
+      "name": "curvature-described",
+      "beyondSchema": false,
+      "text": "A `curvature` column and `about.curvature` come together; a sign settled `from-curves` records its rule and what it found in `decided`, and a `stated` one has no `decided`."
+    },
+    {
+      "name": "extension-name",
+      "beyondSchema": false,
+      "text": "Every extension is named by a reverse domain name, such as `com.example.survey`, and is an object."
+    },
+    {
+      "name": "same-length",
+      "beyondSchema": true,
+      "text": "Every column, and `rows`, has exactly one value per point."
+    },
+    {
+      "name": "increasing-stationing",
+      "beyondSchema": true,
+      "text": "The stationing increases strictly from point to point."
+    },
+    {
+      "name": "markers-inside",
+      "beyondSchema": true,
+      "text": "Every marker lies within the measured stationing, first and last point included."
+    }
+  ],
+  "cases": [
+    {
+      "file": "valid/minimal.json",
+      "valid": true,
+      "about": "The least a measurement has: the four required columns, a row per point, no markers, nothing reported."
+    },
+    {
+      "file": "valid/superelevation.json",
+      "valid": true,
+      "about": "A TXT file in metres with a superelevation column and one marker: the example in the specification."
+    },
+    {
+      "file": "valid/cant-from-curves.json",
+      "valid": true,
+      "about": "A file that counted its cant the other way round: the importer turned it round from the curves, said so in the report, and marks the sign from-curves."
+    },
+    {
+      "file": "valid/everything.json",
+      "valid": true,
+      "about": "Every field the version defines, an extension among them; cant and curvature signs stated, and the height system and geoid named."
+    },
+    {
+      "file": "valid/feet.json",
+      "valid": true,
+      "about": "A file in feet: the columns are in metres all the same; sourceUnit says what the file used."
+    },
+    {
+      "file": "valid/generated.json",
+      "valid": true,
+      "about": "A generated measurement: about.generated says what made it."
+    },
+    {
+      "file": "valid/upgraded.json",
+      "valid": true,
+      "about": "A measurement moved to the format from before it, by the importer named upgrade."
+    },
+    {
+      "file": "invalid/not-the-format.json",
+      "valid": false,
+      "rule": "format",
+      "schema": true,
+      "about": "format names another format."
+    },
+    {
+      "file": "invalid/newer-version.json",
+      "valid": false,
+      "rule": "version",
+      "schema": true,
+      "about": "Version 0.3: a reader of 0.2 refuses it, saying which version it is."
+    },
+    {
+      "file": "invalid/version-as-number.json",
+      "valid": false,
+      "rule": "version",
+      "schema": true,
+      "about": "The version is a number (1, the draft before 0.1), not MAJOR.MINOR text."
+    },
+    {
+      "file": "invalid/other-kind.json",
+      "valid": false,
+      "rule": "kind",
+      "schema": true,
+      "about": "A kind version 0.2 does not know."
+    },
+    {
+      "file": "invalid/no-rows.json",
+      "valid": false,
+      "rule": "required",
+      "schema": true,
+      "about": "rows is required."
+    },
+    {
+      "file": "invalid/no-importer.json",
+      "valid": false,
+      "rule": "required",
+      "schema": true,
+      "about": "about.importer is required: every measurement says what read it."
+    },
+    {
+      "file": "invalid/no-height.json",
+      "valid": false,
+      "rule": "required",
+      "schema": true,
+      "about": "height is a required column."
+    },
+    {
+      "file": "invalid/unknown-field.json",
+      "valid": false,
+      "rule": "unknown-field",
+      "schema": true,
+      "about": "A field version 0.2 does not know, outside extensions."
+    },
+    {
+      "file": "invalid/unknown-column.json",
+      "valid": false,
+      "rule": "unknown-field",
+      "schema": true,
+      "about": "A column version 0.2 does not know (tilt is called cant)."
+    },
+    {
+      "file": "invalid/unknown-about.json",
+      "valid": false,
+      "rule": "unknown-field",
+      "schema": true,
+      "about": "A field in about that version 0.2 does not know."
+    },
+    {
+      "file": "invalid/text-in-column.json",
+      "valid": false,
+      "rule": "type",
+      "schema": true,
+      "about": "A value that is not a number."
+    },
+    {
+      "file": "invalid/null-in-column.json",
+      "valid": false,
+      "rule": "type",
+      "schema": true,
+      "about": "A missing value written as null: a quantity is either measured at every point or absent."
+    },
+    {
+      "file": "invalid/empty-columns.json",
+      "valid": false,
+      "rule": "type",
+      "schema": true,
+      "about": "A measurement without points."
+    },
+    {
+      "file": "invalid/cant-in-degrees.json",
+      "valid": false,
+      "rule": "range",
+      "schema": true,
+      "about": "A cant beyond ±π/2: most likely degrees, not radians."
+    },
+    {
+      "file": "invalid/unknown-unit.json",
+      "valid": false,
+      "rule": "type",
+      "schema": true,
+      "about": "sourceUnit is meter or foot."
+    },
+    {
+      "file": "invalid/empty-crs.json",
+      "valid": false,
+      "rule": "type",
+      "schema": true,
+      "about": "An empty coordinate reference system: leave it out when the file names none."
+    },
+    {
+      "file": "invalid/negative-row.json",
+      "valid": false,
+      "rule": "type",
+      "schema": true,
+      "about": "A row is a whole number from 0."
+    },
+    {
+      "file": "invalid/fractional-row.json",
+      "valid": false,
+      "rule": "type",
+      "schema": true,
+      "about": "A row is a whole number."
+    },
+    {
+      "file": "invalid/report-without-message.json",
+      "valid": false,
+      "rule": "required",
+      "schema": true,
+      "about": "Every report entry has a message."
+    },
+    {
+      "file": "invalid/cant-not-described.json",
+      "valid": false,
+      "rule": "cant-described",
+      "schema": true,
+      "about": "A cant column without about.cant: nobody can tell how the file gave it."
+    },
+    {
+      "file": "invalid/cant-described-not-measured.json",
+      "valid": false,
+      "rule": "cant-described",
+      "schema": true,
+      "about": "about.cant without a cant column."
+    },
+    {
+      "file": "invalid/superelevation-without-base.json",
+      "valid": false,
+      "rule": "cant-described",
+      "schema": true,
+      "about": "A cant given as superelevation needs the base it was given over."
+    },
+    {
+      "file": "invalid/cant-sign-free-text.json",
+      "valid": false,
+      "rule": "type",
+      "schema": true,
+      "about": "The cant sign is a sentence, not one of stated, from-curves and unknown: a reader couldn't tell which side is positive."
+    },
+    {
+      "file": "invalid/extension-name.json",
+      "valid": false,
+      "rule": "extension-name",
+      "schema": true,
+      "about": "An extension is named by a reverse domain name."
+    },
+    {
+      "file": "invalid/extension-not-object.json",
+      "valid": false,
+      "rule": "type",
+      "schema": true,
+      "about": "An extension is an object."
+    },
+    {
+      "file": "invalid/column-too-short.json",
+      "valid": false,
+      "rule": "same-length",
+      "schema": false,
+      "about": "One column has fewer values than there are points."
+    },
+    {
+      "file": "invalid/rows-too-many.json",
+      "valid": false,
+      "rule": "same-length",
+      "schema": false,
+      "about": "More rows than points."
+    },
+    {
+      "file": "invalid/stationing-backwards.json",
+      "valid": false,
+      "rule": "increasing-stationing",
+      "schema": false,
+      "about": "The stationing goes back."
+    },
+    {
+      "file": "invalid/stationing-repeated.json",
+      "valid": false,
+      "rule": "increasing-stationing",
+      "schema": false,
+      "about": "Two points at the same stationing."
+    },
+    {
+      "file": "invalid/marker-outside.json",
+      "valid": false,
+      "rule": "markers-inside",
+      "schema": false,
+      "about": "A marker outside the measured stationing: an importer leaves it out and says so in the report."
+    },
+    {
+      "file": "valid/height-system.json",
+      "valid": true,
+      "about": "The coordinate reference system and the height system the file named; the geoid left out because the file named none."
+    },
+    {
+      "file": "valid/curvature-from-radius.json",
+      "valid": true,
+      "about": "A JSON file that gave a radius, counted negative to the right: read as curvature, turned round from the curves, with the rule and what it found in about.curvature.decided and a line in the report."
+    },
+    {
+      "file": "invalid/no-units.json",
+      "valid": false,
+      "rule": "required",
+      "schema": true,
+      "about": "No units: a document says the unit of every column."
+    },
+    {
+      "file": "invalid/unit-missing.json",
+      "valid": false,
+      "rule": "units",
+      "schema": true,
+      "about": "A cant column whose unit isn't declared."
+    },
+    {
+      "file": "invalid/unit-not-si.json",
+      "valid": false,
+      "rule": "units",
+      "schema": true,
+      "about": "A cant declared in degrees: this version holds every column in SI, so a reader never converts."
+    },
+    {
+      "file": "invalid/unit-for-absent-column.json",
+      "valid": false,
+      "rule": "units",
+      "schema": true,
+      "about": "A unit for a curvature column the measurement doesn't have."
+    },
+    {
+      "file": "invalid/convention-missing.json",
+      "valid": false,
+      "rule": "conventions",
+      "schema": true,
+      "about": "The convention for left and right isn't written."
+    },
+    {
+      "file": "invalid/convention-other.json",
+      "valid": false,
+      "rule": "conventions",
+      "schema": true,
+      "about": "A cant convention other than this version's."
+    },
+    {
+      "file": "invalid/radius-column.json",
+      "valid": false,
+      "rule": "unknown-field",
+      "schema": true,
+      "about": "A radius column: version 0.2 holds curvature instead."
+    },
+    {
+      "file": "invalid/curvature-not-described.json",
+      "valid": false,
+      "rule": "curvature-described",
+      "schema": true,
+      "about": "A curvature column without about.curvature."
+    },
+    {
+      "file": "invalid/sign-undecided.json",
+      "valid": false,
+      "rule": "cant-described",
+      "schema": true,
+      "about": "A cant sign settled from the curves without the rule and what it found."
+    },
+    {
+      "file": "invalid/decided-but-stated.json",
+      "valid": false,
+      "rule": "cant-described",
+      "schema": true,
+      "about": "A cant sign the file stated, with a decision from the curves as well."
+    },
+    {
+      "file": "invalid/rule-without-unit.json",
+      "valid": false,
+      "rule": "type",
+      "schema": true,
+      "about": "A length in the rule without its unit."
+    },
+    {
+      "file": "invalid/version-0-1.json",
+      "valid": false,
+      "rule": "version",
+      "schema": true,
+      "about": "Version 0.1: a reader of 0.2 refuses it, saying so (Gleisbild reads it through its upgrade)."
+    }
+  ]
+}
